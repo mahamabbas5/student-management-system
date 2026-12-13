@@ -12,9 +12,9 @@ pipeline {
                 checkout scm
 
                 script {
-                    env.COMMITTER_EMAIL = sh(
-                        script: 'git log -1 --format=%ae',
-                        returnStdout: true
+                   env.COMMITTER_EMAIL = sh(
+                   script: 'git show -s --format=%ae HEAD',
+                   returnStdout: true
                     ).trim()
 
                     echo "Committer email: ${env.COMMITTER_EMAIL}"
