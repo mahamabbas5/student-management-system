@@ -9,13 +9,25 @@ pipeline {
             }
         }
 
-        stage('Build Application Docker Image') {
+        stage('Checkout Selenium Tests') {
             steps {
-                sh 'docker build -t student-management-app .'
+                dir('selenium-tests') {
+                    git branch: 'main',
+                        url: 'https://github.com/mahamabbas5/student-management-selenium-tests.git'
+                }
             }
         }
 
-        stage('Start Application') {
+        stage('Build Docker Images') {
+            steps {
+                sh '''
+                    docker build -t student-management-app .
+                    docker build -t student-management-tests ./selenium-tests
+                '''
+            }
+        }
+
+        stage('Deploy Application') {
             steps {
                 sh '''
                     docker rm -f student-app || true
@@ -36,7 +48,18 @@ pipeline {
                         fi
                         sleep 3
                     done
+                    echo "Application health check failed"
                     exit 1
+                '''
+            }
+        }
+
+        stage('Run Selenium Tests') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        -e BASE_URL=http://172.17.0.1:5000 \
+                        student-management-tests
                 '''
             }
         }
