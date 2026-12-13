@@ -8,15 +8,8 @@ pipeline {
                 checkout scm
 
                 script {
-                   env.COMMITTER_EMAIL = sh(
-                   script: 'git show -s --format=%ae HEAD',
-                   returnStdout: true
-                    ).trim()
-
-                    echo "Committer email: ${env.COMMITTER_EMAIL}"
+                  sh 'git log -1 --format="Committer email: %ae"'
                 }
-            }
-        }
 
         stage('Checkout Selenium Tests') {
             steps {
