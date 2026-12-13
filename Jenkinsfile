@@ -2,10 +2,23 @@
 pipeline {
     agent any
 
+    environment {
+        COMMITTER_EMAIL = ''
+    }
+
     stages {
         stage('Checkout Application') {
             steps {
                 checkout scm
+
+                script {
+                    env.COMMITTER_EMAIL = sh(
+                        script: 'git log -1 --format=%ae',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Committer email: ${env.COMMITTER_EMAIL}"
+                }
             }
         }
 
@@ -61,6 +74,36 @@ pipeline {
                         -e BASE_URL=http://172.17.0.1:5000 \
                         student-management-tests
                 '''
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                if (env.COMMITTER_EMAIL?.trim()) {
+                    emailext(
+                        to: env.COMMITTER_EMAIL,
+                        subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME}",
+                        body: """
+                        Hello,
+
+                        Jenkins pipeline execution is complete.
+
+                        Job: ${env.JOB_NAME}
+                        Build: ${env.BUILD_NUMBER}
+                        Result: ${currentBuild.currentResult}
+
+                        Check the build details:
+                        ${env.BUILD_URL}
+
+                        Regards,
+                        Jenkins
+                        """
+                    )
+                } else {
+                    echo 'Committer email not found. Email not sent.'
+                }
             }
         }
     }
