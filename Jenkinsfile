@@ -8,8 +8,10 @@ pipeline {
                 checkout scm
 
                 script {
-                  sh 'git log -1 --format="Committer email: %ae"'
+                    sh 'git log -1 --format="Committer email: %ae"'
                 }
+            }
+        }
 
         stage('Checkout Selenium Tests') {
             steps {
@@ -50,6 +52,7 @@ pipeline {
                         fi
                         sleep 3
                     done
+
                     echo "Application health check failed"
                     exit 1
                 '''
@@ -70,9 +73,16 @@ pipeline {
     post {
         always {
             script {
-                if (env.COMMITTER_EMAIL?.trim()) {
+                def committerEmail = sh(
+                    script: 'git log -1 --format=%ae',
+                    returnStdout: true
+                ).trim()
+
+                echo "Email recipient: ${committerEmail}"
+
+                if (committerEmail) {
                     emailext(
-                        to: env.COMMITTER_EMAIL,
+                        to: committerEmail,
                         subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME}",
                         body: """
                         Hello,
@@ -83,7 +93,7 @@ pipeline {
                         Build: ${env.BUILD_NUMBER}
                         Result: ${currentBuild.currentResult}
 
-                        Check the build details:
+                        Build details:
                         ${env.BUILD_URL}
 
                         Regards,
