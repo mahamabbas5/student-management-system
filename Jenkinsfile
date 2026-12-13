@@ -2,10 +2,6 @@
 pipeline {
     agent any
 
-    environment {
-        COMMITTER_EMAIL = ''
-    }
-
     stages {
         stage('Checkout Application') {
             steps {
