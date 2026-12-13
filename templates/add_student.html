@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} student | CampusConnect{% endblock %}
+{% block content %}
+<section class="form-page">
+  <a class="back-link" href="{{ url_for('index') }}">← Back to students</a>
+  <div class="form-card">
+    <p class="eyebrow">STUDENT RECORD</p>
+    <h1>{% if editing %}Edit student{% else %}Add a student{% endif %}</h1>
+    <p class="subheading">Enter the student's details below.</p>
+    <form method="POST" id="student-form">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" maxlength="100" required
+               placeholder="e.g. Ayesha Khan" value="{{ student.get('name', '') }}">
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" maxlength="150" required
+               placeholder="e.g. ayesha@example.com" value="{{ student.get('email', '') }}">
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <select id="department" name="department" required>
+          <option value="">Select department</option>
+          {% for dept in ['Computer Science', 'Software Engineering', 'Information Technology', 'Electrical Engineering', 'Business Administration'] %}
+          <option value="{{ dept }}" {% if student.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number" min="1" max="120" required
+               placeholder="e.g. 21" value="{{ student.get('age', '') }}">
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit" id="save-student-button">
+          {% if editing %}Save changes{% else %}Add student{% endif %}
+        </button>
+        <a class="button secondary" href="{{ url_for('index') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
